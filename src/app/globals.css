@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-blue: #102B4E;
+  --color-brand-blue-hover: #0B203B;
+  --color-brand-blue-dark: #0A1C36;
+  --color-brand-cyan: #28ABE3;
+  --color-brand-cyan-hover: #1994CD;
+  --color-brand-cyan-light: #EBF6FC;
+  --color-brand-black: #171717;
+  --color-brand-gray: #F5F7FA;
+  --color-brand-soft: #EAF1F8;
+  --color-brand-border: #E5E9F0;
+  --font-heading: var(--font-heading), system-ui, sans-serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+}
+
 :root {
-  --background: #ffffff;
+  --background: #FFFFFF;
   --foreground: #171717;
+  --brand-blue: #102B4E;
+  --brand-cyan: #28ABE3;
+  --brand-gray: #F5F7FA;
+  --brand-soft: #EAF1F8;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #FFFFFF;
+  color: #171717;
+  font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading), var(--font-sans), sans-serif;
+  letter-spacing: -0.025em;
+}
+
+/* Enforce crisp white text on Deep Blue or dark backgrounds */
+.bg-\[\#102B4E\],
+.bg-\[\#0B203B\],
+.bg-\[\#0A1C36\],
+[data-theme="dark"],
+.dark-theme-section {
+  color: #FFFFFF;
+}
+
+.bg-\[\#102B4E\] h1,
+.bg-\[\#102B4E\] h2,
+.bg-\[\#102B4E\] h3,
+.bg-\[\#102B4E\] h4,
+.bg-\[\#102B4E\] h5,
+.bg-\[\#102B4E\] h6,
+.bg-\[\#0B203B\] h1,
+.bg-\[\#0B203B\] h2,
+.bg-\[\#0B203B\] h3,
+.bg-\[\#0B203B\] h4,
+.dark-theme-section h1,
+.dark-theme-section h2,
+.dark-theme-section h3,
+.dark-theme-section h4 {
+  color: #FFFFFF !important;
+}
+
+/* Subtle background patterns — extremely faint; felt, not seen */
+.bg-subtle-pattern {
+  background-image: 
+    radial-gradient(circle at 100% 100%, rgba(40, 171, 227, 0.015) 1px, transparent 1px),
+    radial-gradient(circle at 0% 0%, rgba(16, 43, 78, 0.012) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Brand PNG motif — sized up so tiles are less dense */
+.bg-brand-motif-pattern {
+  background-image: url('/images/patterns/brand-pattern.png');
+  background-repeat: repeat;
+  background-size: 260px auto;
+}
+
+/* Dot sparkle — light sections (very pale blue-grey) */
+.bg-sparkle-pattern {
+  background-image: radial-gradient(circle at 50% 50%, rgba(16, 43, 78, 0.018) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+/* Dot sparkle — dark / Deep Blue sections */
+.bg-sparkle-pattern-dark {
+  background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+
+/* Animations */
+@keyframes fadeInRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-fade-in-rise {
+  animation: fadeInRise 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 4s ease-in-out infinite;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
