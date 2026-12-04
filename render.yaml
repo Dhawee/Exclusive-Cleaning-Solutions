@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: exclusive-cleaning-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OTP_HMAC_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        value: https://exclusive-cleaning-solutions.onrender.com,https://your-vercel-domain.vercel.app
+      - key: PUBLIC_BACKEND_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: BUSINESS_EMAIL
+        value: contactus@exclusivecleaningsolutions.co.uk

@@ -1,0 +1,34 @@
+/* Exclusive Cleaning Solutions — Isolated Admin Portal Styles */
+
+.ecs-admin-root {
+  min-height: 100vh;
+  background-color: #f4f7fb;
+  color: #0f172a;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+.ecs-admin-sidebar {
+  background: linear-gradient(180deg, #0b1f3a 0%, #102b4e 100%);
+  color: #e2e8f0;
+}
+
+.ecs-admin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ecs-admin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ecs-admin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+}
+
+.ecs-admin-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}

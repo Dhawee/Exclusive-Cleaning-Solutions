@@ -1,0 +1,47 @@
+{
+  "name": "exclusive-cleaning-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Independent backend API, communications hub, scheduling engine, and RBAC server for Exclusive Cleaning Solutions",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "seed:admin": "tsx src/scripts/seedMainAdmin.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "imapflow": "^1.0.171",
+    "jsonwebtoken": "^9.0.2",
+    "mailparser": "^3.7.2",
+    "node-cron": "^3.0.3",
+    "pdfkit": "^0.16.0",
+    "pg": "^8.13.3",
+    "resend": "^4.1.2",
+    "twilio": "^5.4.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/mailparser": "^3.4.6",
+    "@types/node": "^22.13.4",
+    "@types/node-cron": "^3.0.11",
+    "@types/pdfkit": "^0.13.8",
+    "@types/pg": "^8.11.11",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}
