@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, Loader2, Send, ShieldCheck } from "lucide-react";
 import { contactFormSchema, ContactFormData } from "@/lib/validation";
+import { getPublicBackendUrl } from "@/lib/backend-api";
 
 export function ContactForm() {
   const [formData, setFormData] = useState<Partial<ContactFormData>>({
@@ -60,7 +61,9 @@ export function ContactForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("/api/contact", {
+      const backendUrl = getPublicBackendUrl();
+      const endpoint = backendUrl ? `${backendUrl}/api/public/contact` : "/api/contact";
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(result.data)

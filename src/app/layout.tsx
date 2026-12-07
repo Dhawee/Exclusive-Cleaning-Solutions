@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { CookieBanner } from "@/components/layout/CookieBanner";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { BRAND_DETAILS } from "@/lib/services-data";
 
 const poppins = Poppins({
@@ -145,10 +143,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col bg-white text-slate-800 font-sans selection:bg-[#28ABE3]/30 selection:text-[#102B4E]">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <CookieBanner />
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );

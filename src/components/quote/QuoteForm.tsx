@@ -19,6 +19,22 @@ import {
 import { quoteFormSchema, QuoteFormData } from "@/lib/validation";
 import { BRAND_DETAILS } from "@/lib/services-data";
 import { SparkleIcon } from "@/components/ui/SparkleIcon";
+import { getPublicBackendUrl } from "@/lib/backend-api";
+
+interface AvailabilitySlot {
+  startTime: string;
+  endTime: string;
+  label: string;
+  remaining: number;
+  available: boolean;
+}
+
+interface AvailabilityDay {
+  date: string;
+  isAvailable: boolean;
+  reason?: string;
+  slots: AvailabilitySlot[];
+}
 
 const SERVICE_OPTIONS = [
   { label: "Residential Cleaning", value: "Residential Cleaning", slug: "residential-cleaning" },
@@ -74,7 +90,25 @@ export function QuoteForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionSuccess, setSubmissionSuccess] = useState<boolean>(false);
   const [quoteReference, setQuoteReference] = useState<string>("");
+  const [bookingReference, setBookingReference] = useState<string>("");
   const [apiErrorMessage, setApiErrorMessage] = useState<string>("");
+
+  const [availability, setAvailability] = useState<AvailabilityDay[]>([]);
+  const [selectedSlot, setSelectedSlot] = useState<AvailabilitySlot | null>(null);
+  const [bookDirectly, setBookDirectly] = useState<boolean>(false);
+
+  useEffect(() => {
+    const backendUrl = getPublicBackendUrl();
+    if (!backendUrl) return;
+    fetch(`${backendUrl}/api/public/availability?days=30`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.success && Array.isArray(d.availability)) {
+          setAvailability(d.availability);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Pre-select service if passed in URL query param
   useEffect(() => {
@@ -130,10 +164,18 @@ export function QuoteForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("/api/quote", {
+      const backendUrl = getPublicBackendUrl();
+      const endpoint = backendUrl ? `${backendUrl}/api/public/quotes` : "/api/quote";
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(result.data)
+        body: JSON.stringify({
+          ...result.data,
+          preferredTimeSlot: selectedSlot?.label || undefined,
+          startTime: selectedSlot?.startTime || undefined,
+          endTime: selectedSlot?.endTime || undefined,
+          bookDirectly: Boolean(bookDirectly && selectedSlot && formData.preferredDate),
+        })
       });
 
       const data = await response.json();
@@ -141,6 +183,7 @@ export function QuoteForm() {
       if (response.ok && data.success) {
         setSubmissionSuccess(true);
         setQuoteReference(data.quoteId || `ECS-${Date.now().toString().slice(-6)}`);
+        if (data.bookingReference) setBookingReference(data.bookingReference);
         // Scroll to top of the success card
         window.scrollTo({ top: 200, behavior: "smooth" });
       } else {
@@ -180,9 +223,17 @@ export function QuoteForm() {
         </div>
 
         {quoteReference && (
-          <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-xs text-slate-700 flex items-center justify-between">
-            <span className="font-medium text-slate-500">Quote Reference ID:</span>
-            <span className="font-mono font-bold text-[#102B4E] text-sm">{quoteReference}</span>
+          <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-xs text-slate-700 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-slate-500">Quote Reference ID:</span>
+              <span className="font-mono font-bold text-[#102B4E] text-sm">{quoteReference}</span>
+            </div>
+            {bookingReference && (
+              <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                <span className="font-medium text-slate-500">Scheduled Booking Ref:</span>
+                <span className="font-mono font-bold text-emerald-700 text-sm">{bookingReference}</span>
+              </div>
+            )}
           </div>
         )}
 
@@ -438,20 +489,99 @@ export function QuoteForm() {
             </select>
           </div>
 
-          {/* Preferred Date */}
+          {/* Preferred Date & Live Available Time Slots */}
           <div className="space-y-1">
             <label htmlFor="preferredDate" className="block text-xs font-semibold text-slate-800">
               Preferred Start Date (Optional)
             </label>
-            <input
-              id="preferredDate"
-              name="preferredDate"
-              type="date"
-              value={formData.preferredDate}
-              onChange={handleChange}
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-blue-100"
-            />
+            {availability.length > 0 ? (
+              <select
+                id="preferredDate"
+                name="preferredDate"
+                value={formData.preferredDate}
+                onChange={(e) => {
+                  handleChange(e);
+                  setSelectedSlot(null);
+                  setBookDirectly(false);
+                }}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-blue-100"
+              >
+                <option value="">Select an available date...</option>
+                {availability
+                  .filter((d) => d.isAvailable)
+                  .map((d) => (
+                    <option key={d.date} value={d.date}>
+                      {new Date(`${d.date}T00:00:00Z`).toLocaleDateString("en-GB", {
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      })}
+                    </option>
+                  ))}
+              </select>
+            ) : (
+              <input
+                id="preferredDate"
+                name="preferredDate"
+                type="date"
+                value={formData.preferredDate}
+                onChange={handleChange}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-blue-100"
+              />
+            )}
           </div>
+
+          {formData.preferredDate &&
+            (() => {
+              const dayObj = availability.find((d) => d.date === formData.preferredDate);
+              if (!dayObj || dayObj.slots.length === 0) return null;
+              const openSlots = dayObj.slots.filter((s) => s.available);
+              return (
+                <div className="sm:col-span-2 space-y-2 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                  <div className="text-xs font-semibold text-slate-800">
+                    Available Cleaning Time Slots for {formData.preferredDate}:
+                  </div>
+                  {openSlots.length === 0 ? (
+                    <p className="text-xs text-amber-700">No slots remaining on this date. Please choose another date.</p>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap gap-2">
+                        {dayObj.slots.map((slot) => (
+                          <button
+                            key={slot.label}
+                            type="button"
+                            disabled={!slot.available}
+                            onClick={() => setSelectedSlot(slot)}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                              !slot.available
+                                ? "bg-slate-100 text-slate-400 border-slate-200 line-through cursor-not-allowed"
+                                : selectedSlot?.label === slot.label
+                                  ? "bg-[#102B4E] text-white border-[#102B4E]"
+                                  : "bg-white text-slate-700 border-slate-300 hover:border-[#102B4E]"
+                            }`}
+                          >
+                            {slot.label}
+                          </button>
+                        ))}
+                      </div>
+                      {selectedSlot && (
+                        <label className="flex items-center gap-2 text-xs text-slate-700 pt-1">
+                          <input
+                            type="checkbox"
+                            checked={bookDirectly}
+                            onChange={(e) => setBookDirectly(e.target.checked)}
+                            className="h-4 w-4 rounded border-slate-300 text-[#102B4E]"
+                          />
+                          <span>Reserve &amp; schedule this time slot immediately alongside my quote</span>
+                        </label>
+                      )}
+                    </>
+                  )}
+                </div>
+              );
+            })()}
 
           {/* Property Size / Rooms */}
           <div className="space-y-1">
