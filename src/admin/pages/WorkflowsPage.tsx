@@ -116,7 +116,7 @@ export function WorkflowsPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 ecs-admin-card overflow-hidden">
-            <div className="w-full overflow-x-auto ecs-admin-scrollbar">
+            <div className="w-full overflow-x-auto lg:overflow-x-visible ecs-admin-scrollbar">
               <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                 <tr>
