@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -96,6 +96,17 @@ export function QuoteForm() {
   const [availability, setAvailability] = useState<AvailabilityDay[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<AvailabilitySlot | null>(null);
   const [bookDirectly, setBookDirectly] = useState<boolean>(false);
+  const idempotencyKeyRef = useRef<string | null>(null);
+
+  const getOrCreateIdempotencyKey = () => {
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `quote-${Date.now()}-${Math.random().toString(36).slice(2, 14)}`;
+    }
+    return idempotencyKeyRef.current;
+  };
 
   useEffect(() => {
     const backendUrl = getPublicBackendUrl();
@@ -143,6 +154,7 @@ export function QuoteForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setApiErrorMessage("");
     setErrors({});
 
@@ -171,6 +183,7 @@ export function QuoteForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...result.data,
+          idempotencyKey: getOrCreateIdempotencyKey(),
           preferredTimeSlot: selectedSlot?.label || undefined,
           startTime: selectedSlot?.startTime || undefined,
           endTime: selectedSlot?.endTime || undefined,
@@ -181,6 +194,7 @@ export function QuoteForm() {
       const data = await response.json();
 
       if (response.ok && data.success) {
+        idempotencyKeyRef.current = null;
         setSubmissionSuccess(true);
         setQuoteReference(data.quoteId || `ECS-${Date.now().toString().slice(-6)}`);
         if (data.bookingReference) setBookingReference(data.bookingReference);

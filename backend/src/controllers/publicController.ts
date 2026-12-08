@@ -4,12 +4,8 @@ import { query, withTransaction } from "../config/database";
 import { AppError } from "../middleware/errorHandler";
 import { getAvailabilityRange } from "../services/availabilityService";
 import { upsertCustomer } from "../services/customerService";
-import {
-  sendBookingConfirmationEmail,
-  sendCustomerQuoteConfirmationEmail,
-  sendNewContactAdminAlert,
-  sendNewQuoteAdminAlert,
-} from "../services/emailService";
+import { enqueueOutboxEmail, triggerOutboxFlush } from "../services/emailOutboxService";
+import { sendNewContactAdminAlert } from "../services/emailService";
 import { broadcastAdminEvent, createNotification } from "../services/notificationService";
 import { recordStatusHistory } from "../services/statusService";
 import { allocateSerialReference } from "../utils/references";
@@ -92,6 +88,17 @@ export async function submitPublicQuote(req: Request, res: Response, next: NextF
     const data = parsed.data;
 
     const created = await withTransaction(async (client) => {
+      if (data.idempotencyKey) {
+        await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [data.idempotencyKey]);
+        const existingIdem = await client.query<{ response_payload: Record<string, unknown> }>(
+          `SELECT response_payload FROM public.quote_idempotency_keys WHERE idempotency_key = $1 LIMIT 1`,
+          [data.idempotencyKey]
+        );
+        if (existingIdem.rows.length > 0) {
+          return { duplicate: true as const, responsePayload: existingIdem.rows[0].response_payload };
+        }
+      }
+
       const quoteRef = await allocateSerialReference("ECS-REQ", client);
       const rfcMessageId = `<quote-${quoteRef.toLowerCase()}-${crypto.randomUUID().slice(0, 8)}@exclusivecleaningsolutions.co.uk>`;
 
@@ -245,8 +252,94 @@ export async function submitPublicQuote(req: Request, res: Response, next: NextF
         }
       }
 
-      return { customer, quote, convId, booking, rfcMessageId };
+      await enqueueOutboxEmail(client, {
+        dedupeKey: `quote:${quote.id}:admin_alert`,
+        emailType: "quote_admin_alert",
+        recipientEmail: "contactus@exclusivecleaningsolutions.co.uk",
+        subject: `[${quote.reference_code}] New Quote Request — ${data.fullName}`,
+        payload: {
+          referenceCode: quote.reference_code,
+          customerName: data.fullName,
+          customerEmail: data.email,
+          customerPhone: data.phone,
+          serviceType: data.serviceType,
+          postcode: data.postcode.toUpperCase(),
+          preferredDate: data.preferredDate || null,
+          frequency: data.frequency || null,
+          propertySize: data.propertySize || null,
+          additionalDetails: data.additionalDetails || null,
+          customMessageId: rfcMessageId,
+        },
+      });
+
+      await enqueueOutboxEmail(client, {
+        dedupeKey: `quote:${quote.id}:customer_confirmation`,
+        emailType: "quote_customer_confirmation",
+        recipientEmail: data.email,
+        subject: `[${quote.reference_code}] We Have Received Your Quote Enquiry — Exclusive Cleaning Solutions`,
+        payload: {
+          toCustomerEmail: data.email,
+          customerName: data.fullName,
+          referenceCode: quote.reference_code,
+          serviceType: data.serviceType,
+          postcode: data.postcode.toUpperCase(),
+          preferredDate: data.preferredDate || null,
+        },
+      });
+
+      if (booking) {
+        await enqueueOutboxEmail(client, {
+          dedupeKey: `booking:${String(booking.id)}:confirmation`,
+          emailType: "booking_confirmation",
+          recipientEmail: data.email,
+          subject: `[${String(booking.reference_code)}] Booking Details — Exclusive Cleaning Solutions`,
+          payload: {
+            toCustomerEmail: data.email,
+            customerName: data.fullName,
+            referenceCode: String(booking.reference_code),
+            serviceType: data.serviceType,
+            scheduledDate: data.preferredDate!,
+            startTime: data.startTime!,
+            endTime: data.endTime!,
+            postcode: data.postcode.toUpperCase(),
+            statusLabel: "New Booking",
+          },
+        });
+      }
+
+      const responsePayload = {
+        success: true,
+        quoteId: quote.reference_code,
+        quoteUuid: quote.id,
+        bookingReference: booking ? booking.reference_code : undefined,
+        message:
+          "Thank You for Your Enquiry! Your quote request has been submitted successfully. Our team will review the information provided and contact you regarding your cleaning requirements.",
+        submittedAt: quote.created_at,
+      };
+
+      if (data.idempotencyKey) {
+        await client.query(
+          `INSERT INTO public.quote_idempotency_keys (
+             idempotency_key, quote_id, quote_reference, booking_reference, response_payload
+           ) VALUES ($1, $2, $3, $4, $5::jsonb)
+           ON CONFLICT (idempotency_key) DO NOTHING`,
+          [
+            data.idempotencyKey,
+            quote.id,
+            quote.reference_code,
+            booking ? String(booking.reference_code) : null,
+            JSON.stringify(responsePayload),
+          ]
+        );
+      }
+
+      return { duplicate: false as const, customer, quote, convId, booking, rfcMessageId, responsePayload };
     });
+
+    if (created.duplicate) {
+      res.status(200).json(created.responsePayload);
+      return;
+    }
 
     await createNotification({
       type: "new_quote",
@@ -262,53 +355,9 @@ export async function submitPublicQuote(req: Request, res: Response, next: NextF
       referenceCode: created.quote.reference_code,
     });
 
-    // Dispatch Resend email alerts to business email & confirmation to customer
-    await sendNewQuoteAdminAlert({
-      referenceCode: created.quote.reference_code,
-      customerName: data.fullName,
-      customerEmail: data.email,
-      customerPhone: data.phone,
-      serviceType: data.serviceType,
-      postcode: data.postcode.toUpperCase(),
-      preferredDate: data.preferredDate || null,
-      frequency: data.frequency || null,
-      propertySize: data.propertySize || null,
-      additionalDetails: data.additionalDetails || null,
-      customMessageId: created.rfcMessageId,
-    });
+    triggerOutboxFlush();
 
-    await sendCustomerQuoteConfirmationEmail({
-      toCustomerEmail: data.email,
-      customerName: data.fullName,
-      referenceCode: created.quote.reference_code,
-      serviceType: data.serviceType,
-      postcode: data.postcode.toUpperCase(),
-      preferredDate: data.preferredDate || null,
-    });
-
-    if (created.booking) {
-      await sendBookingConfirmationEmail({
-        toCustomerEmail: data.email,
-        customerName: data.fullName,
-        referenceCode: String(created.booking.reference_code),
-        serviceType: data.serviceType,
-        scheduledDate: data.preferredDate!,
-        startTime: data.startTime!,
-        endTime: data.endTime!,
-        postcode: data.postcode.toUpperCase(),
-        statusLabel: "New Booking",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      quoteId: created.quote.reference_code,
-      quoteUuid: created.quote.id,
-      bookingReference: created.booking ? created.booking.reference_code : undefined,
-      message:
-        "Thank You for Your Enquiry! Your quote request has been submitted successfully. Our team will review the information provided and contact you regarding your cleaning requirements.",
-      submittedAt: created.quote.created_at,
-    });
+    res.status(200).json(created.responsePayload);
   } catch (err) {
     next(err);
   }
@@ -511,6 +560,24 @@ export async function createPublicBooking(req: Request, res: Response, next: Nex
         client
       );
 
+      await enqueueOutboxEmail(client, {
+        dedupeKey: `booking:${booking.id}:confirmation`,
+        emailType: "booking_confirmation",
+        recipientEmail: data.email,
+        subject: `[${booking.reference_code}] Booking Details — Exclusive Cleaning Solutions`,
+        payload: {
+          toCustomerEmail: data.email,
+          customerName: data.fullName,
+          referenceCode: booking.reference_code,
+          serviceType: data.serviceType,
+          scheduledDate: data.scheduledDate,
+          startTime: data.startTime,
+          endTime: data.endTime,
+          postcode: data.postcode.toUpperCase(),
+          statusLabel: "New Booking",
+        },
+      });
+
       return { customer, booking };
     });
 
@@ -528,17 +595,7 @@ export async function createPublicBooking(req: Request, res: Response, next: Nex
       referenceCode: created.booking.reference_code,
     });
 
-    await sendBookingConfirmationEmail({
-      toCustomerEmail: data.email,
-      customerName: data.fullName,
-      referenceCode: created.booking.reference_code,
-      serviceType: data.serviceType,
-      scheduledDate: data.scheduledDate,
-      startTime: data.startTime,
-      endTime: data.endTime,
-      postcode: data.postcode.toUpperCase(),
-      statusLabel: "New Booking",
-    });
+    triggerOutboxFlush();
 
     res.status(201).json({
       success: true,

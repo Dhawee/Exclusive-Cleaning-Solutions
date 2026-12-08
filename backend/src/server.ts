@@ -2,6 +2,7 @@ import cron from "node-cron";
 import { createApp } from "./app";
 import { query } from "./config/database";
 import { env } from "./config/env";
+import { startOutboxWorker } from "./services/emailOutboxService";
 import { runZohoImapSync } from "./services/zohoSyncService";
 import { hashPassword } from "./utils/crypto";
 import { normalizeEmail } from "./utils/references";
@@ -32,11 +33,20 @@ async function start() {
 
   await ensureMainAdminSeeded();
 
+  startOutboxWorker();
+
   if (env.ZOHO_IMAP_ENABLED) {
+    let zohoSyncInFlight = false;
     cron.schedule(env.ZOHO_SYNC_CRON, () => {
-      runZohoImapSync().catch((err) => {
-        console.error("[Cron] Zoho IMAP sync error:", err);
-      });
+      if (zohoSyncInFlight) return;
+      zohoSyncInFlight = true;
+      runZohoImapSync()
+        .catch((err) => {
+          console.error("[Cron] Zoho IMAP sync error:", err);
+        })
+        .finally(() => {
+          zohoSyncInFlight = false;
+        });
     });
     console.log(`[Cron] Zoho Mail IMAP synchronization scheduled (${env.ZOHO_SYNC_CRON})`);
   }
