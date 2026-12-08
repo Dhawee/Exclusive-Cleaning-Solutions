@@ -184,7 +184,7 @@ export function AvailabilityPage() {
             )}
           </div>
 
-          <div className="w-full">
+          <div className="w-full overflow-x-auto ecs-admin-scrollbar">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                 <tr>

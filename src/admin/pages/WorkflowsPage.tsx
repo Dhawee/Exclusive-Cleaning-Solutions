@@ -116,7 +116,8 @@ export function WorkflowsPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 ecs-admin-card overflow-hidden">
-            <table className="w-full text-left text-xs">
+            <div className="w-full overflow-x-auto ecs-admin-scrollbar">
+              <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                 <tr>
                   <th className="p-3.5">Preview</th>
@@ -163,7 +164,8 @@ export function WorkflowsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
 
           {canManage && (

@@ -427,7 +427,7 @@ export async function listCallLogs(req: Request, res: Response, next: NextFuncti
     const customerId = typeof req.query.customerId === "string" ? req.query.customerId : null;
     const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
 
-    const conditions: string[] = ["conv.deleted_at IS NULL"];
+    const conditions: string[] = [];
     const params: unknown[] = [];
 
     if (customerId) {

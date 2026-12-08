@@ -219,13 +219,16 @@ export function CommunicationsPage() {
   useEffect(() => {
     loadConversations();
     loadCalls();
+  }, [loadConversations, loadCalls]);
+
+  useEffect(() => {
     const onRealtime = () => {
       loadConversations();
       if (activeConvId) loadThread(activeConvId);
     };
     window.addEventListener("ecs-admin-realtime", onRealtime);
     return () => window.removeEventListener("ecs-admin-realtime", onRealtime);
-  }, [loadConversations, loadCalls, activeConvId, loadThread]);
+  }, [loadConversations, activeConvId, loadThread]);
 
   useEffect(() => {
     if (activeConvId) loadThread(activeConvId);
@@ -577,9 +580,9 @@ export function CommunicationsPage() {
             </div>
 
             {/* Split Inbox Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[580px]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[420px] lg:h-[calc(100vh-13rem)]">
               {/* Conversation List */}
-              <div className="lg:col-span-4 ecs-admin-card overflow-hidden flex flex-col max-h-[680px]">
+              <div className="lg:col-span-4 min-w-0 ecs-admin-card overflow-hidden flex flex-col max-h-[60vh] lg:max-h-none">
                 <div className="p-3 border-b border-slate-100 text-xs font-bold text-slate-600">
                   Conversations ({conversations.length})
                 </div>
@@ -622,7 +625,7 @@ export function CommunicationsPage() {
               </div>
 
               {/* Conversation Thread & Composer */}
-              <div className="lg:col-span-8 ecs-admin-card p-5 flex flex-col justify-between max-h-[680px]">
+              <div className="lg:col-span-8 min-w-0 ecs-admin-card p-4 sm:p-5 flex flex-col justify-between max-h-[75vh] lg:max-h-none">
                 {!thread ? (
                   <div className="m-auto text-center text-xs text-slate-400 space-y-2">
                     <Mail className="w-8 h-8 mx-auto text-slate-300" />

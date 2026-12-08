@@ -158,7 +158,7 @@ export function AdminShell({
   return (
     <div className="ecs-admin-root flex min-h-screen overflow-x-hidden">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 ecs-admin-sidebar sticky top-0 h-screen">
+      <aside className="hidden lg:block w-56 xl:w-64 shrink-0 ecs-admin-sidebar sticky top-0 h-screen">
         {SidebarContent}
       </aside>
 
