@@ -1,4 +1,5 @@
 import { Response } from "express";
+import { PoolClient } from "pg";
 import { query } from "../config/database";
 
 interface SseClient {
@@ -38,6 +39,32 @@ export interface CreateNotificationInput {
   recordType?: string | null;
   recordId?: string | null;
   customerId?: string | null;
+  dedupeKey?: string | null;
+}
+
+export async function createNotificationInTx(
+  client: Pick<PoolClient, "query">,
+  input: CreateNotificationInput
+): Promise<Record<string, unknown> | null> {
+  const res = await client.query(
+    `INSERT INTO public.notifications (
+      recipient_admin_id, type, title, body, record_type, record_id, customer_id, dedupe_key
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    ON CONFLICT (dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING
+    RETURNING *`,
+    [
+      input.recipientAdminId || null,
+      input.type,
+      input.title,
+      input.body,
+      input.recordType || null,
+      input.recordId || null,
+      input.customerId || null,
+      input.dedupeKey || null,
+    ]
+  );
+
+  return res.rows[0] || null;
 }
 
 export async function createNotification(input: CreateNotificationInput): Promise<void> {

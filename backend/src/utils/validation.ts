@@ -17,9 +17,10 @@ export const publicQuoteSchema = z.object({
   }),
   marketingConsent: z.boolean().optional().default(false),
   bookDirectly: z.boolean().optional().default(false),
-  startTime: z.string().trim().optional(),
-  endTime: z.string().trim().optional(),
+  startTime: z.string().trim().max(20).optional(),
+  endTime: z.string().trim().max(20).optional(),
   propertyAddress: z.string().trim().max(250).optional(),
+  idempotencyKey: z.string().trim().min(16).max(128).optional(),
 });
 
 export const publicContactSchema = z.object({

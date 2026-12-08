@@ -13,15 +13,15 @@ const envSchema = z.object({
     .default("https://exclusive-cleaning-solutions.onrender.com,http://localhost:3000"),
   CORS_ALLOW_VERCEL_PREVIEWS: z
     .string()
-    .transform((v) => v === "true")
-    .default("true"),
+    .default("true")
+    .transform((v) => v === "true"),
 
   // Supabase / PostgreSQL
   DATABASE_URL: z.string().optional(),
   DATABASE_SSL: z
     .string()
-    .transform((v) => v !== "false")
-    .default("true"),
+    .default("true")
+    .transform((v) => v !== "false"),
   SUPABASE_URL: z.string().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
 
@@ -50,8 +50,8 @@ const envSchema = z.object({
   // Zoho Mail IMAP Sync
   ZOHO_IMAP_ENABLED: z
     .string()
-    .transform((v) => v === "true")
-    .default("false"),
+    .default("false")
+    .transform((v) => v === "true"),
   ZOHO_IMAP_HOST: z.string().default("imappro.zoho.com"),
   ZOHO_IMAP_PORT: z.coerce.number().int().default(993),
   ZOHO_IMAP_USER: z.string().optional(),
@@ -79,12 +79,12 @@ const envSchema = z.object({
   TWILIO_CLIENT_IDENTITY: z.string().default("ecs_admin_console"),
   TWILIO_RECORD_CALLS: z
     .string()
-    .transform((v) => v === "true")
-    .default("false"),
+    .default("false")
+    .transform((v) => v === "true"),
   TWILIO_VALIDATE_WEBHOOKS: z
     .string()
-    .transform((v) => v !== "false")
-    .default("true"),
+    .default("true")
+    .transform((v) => v !== "false"),
 });
 
 const parsed = envSchema.safeParse(process.env);

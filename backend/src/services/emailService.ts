@@ -5,8 +5,12 @@ import { query } from "../config/database";
 
 let resendClient: Resend | null = null;
 
+export function isResendConfigured(): boolean {
+  return Boolean(env.RESEND_API_KEY && env.RESEND_API_KEY.trim());
+}
+
 function getResend(): Resend | null {
-  if (!env.RESEND_API_KEY) return null;
+  if (!isResendConfigured()) return null;
   if (!resendClient) {
     resendClient = new Resend(env.RESEND_API_KEY);
   }
@@ -64,6 +68,7 @@ export interface SendEmailOptions {
   inReplyTo?: string | null;
   references?: string[];
   customMessageId?: string;
+  idempotencyKey?: string;
 }
 
 export interface SendEmailResult {
@@ -113,15 +118,18 @@ export async function sendTransactionalEmail(options: SendEmailOptions): Promise
       headers["References"] = options.references.join(" ");
     }
 
-    const result = await resend.emails.send({
-      from: env.RESEND_FROM_EMAIL,
-      to: Array.isArray(options.to) ? options.to : [options.to],
-      subject: options.subject,
-      text: options.text,
-      html: options.html || wrapEmailLayout(options.subject, `<p>${escapeHtml(options.text).replace(/\n/g, "<br>")}</p>`),
-      replyTo: options.replyTo || env.RESEND_REPLY_TO_EMAIL,
-      headers,
-    });
+    const result = await resend.emails.send(
+      {
+        from: env.RESEND_FROM_EMAIL,
+        to: Array.isArray(options.to) ? options.to : [options.to],
+        subject: options.subject,
+        text: options.text,
+        html: options.html || wrapEmailLayout(options.subject, `<p>${escapeHtml(options.text).replace(/\n/g, "<br>")}</p>`),
+        replyTo: options.replyTo || env.RESEND_REPLY_TO_EMAIL,
+        headers,
+      },
+      options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : undefined
+    );
 
     if (result.error) {
       await query(
@@ -246,6 +254,7 @@ export async function sendNewQuoteAdminAlert(params: {
   propertySize?: string | null;
   additionalDetails?: string | null;
   customMessageId?: string;
+  idempotencyKey?: string;
 }): Promise<SendEmailResult> {
   const html = wrapEmailLayout(
     `New Quote Request [${params.referenceCode}]`,
@@ -271,6 +280,7 @@ export async function sendNewQuoteAdminAlert(params: {
     to: env.BUSINESS_EMAIL,
     replyTo: params.customerEmail,
     customMessageId: params.customMessageId,
+    idempotencyKey: params.idempotencyKey,
     subject: `[${params.referenceCode}] New Quote Request — ${params.customerName}`,
     text: `New Quote Request [${params.referenceCode}]\nCustomer: ${params.customerName} (${params.customerEmail}, ${params.customerPhone})\nService: ${params.serviceType}\nPostcode: ${params.postcode}\nPreferred Date: ${params.preferredDate || "N/A"}\nDetails: ${params.additionalDetails || "None"}`,
     html,
@@ -285,6 +295,7 @@ export async function sendCustomerQuoteConfirmationEmail(params: {
   postcode: string;
   preferredDate?: string | null;
   customMessageId?: string;
+  idempotencyKey?: string;
 }): Promise<SendEmailResult> {
   const html = wrapEmailLayout(
     `Quote Enquiry Received [${params.referenceCode}]`,
@@ -310,6 +321,7 @@ export async function sendCustomerQuoteConfirmationEmail(params: {
     text: `Hello ${params.customerName},\n\nThank you for contacting Exclusive Cleaning Solutions.\nYour Request Reference: ${params.referenceCode}\nService: ${params.serviceType}\nPostcode: ${params.postcode}\nPreferred Date: ${params.preferredDate || "Not specified"}\n\nOur Bristol team will review your enquiry and respond shortly.`,
     html,
     customMessageId: params.customMessageId,
+    idempotencyKey: params.idempotencyKey,
   });
 }
 
@@ -358,7 +370,8 @@ export async function sendBookingConfirmationEmail(params: {
   endTime: string;
   postcode: string;
   statusLabel: string;
-}): Promise<void> {
+  idempotencyKey?: string;
+}): Promise<SendEmailResult[]> {
   const html = wrapEmailLayout(
     `Booking Confirmation [${params.referenceCode}]`,
     `
@@ -376,17 +389,21 @@ export async function sendBookingConfirmationEmail(params: {
     `
   );
 
-  await sendTransactionalEmail({
+  const customerResult = await sendTransactionalEmail({
     to: params.toCustomerEmail,
     subject: `[${params.referenceCode}] Booking Details — Exclusive Cleaning Solutions`,
     text: `Hello ${params.customerName},\nBooking Ref: ${params.referenceCode}\nService: ${params.serviceType}\nDate: ${params.scheduledDate} (${params.startTime.slice(0, 5)}–${params.endTime.slice(0, 5)})\nPostcode: ${params.postcode}\nStatus: ${params.statusLabel}`,
     html,
+    idempotencyKey: params.idempotencyKey ? `${params.idempotencyKey}:customer` : undefined,
   });
 
-  await sendTransactionalEmail({
+  const adminResult = await sendTransactionalEmail({
     to: env.BUSINESS_EMAIL,
     replyTo: params.toCustomerEmail,
     subject: `[${params.referenceCode}] Booking Scheduled — ${params.customerName}`,
     text: `Booking ${params.referenceCode} for ${params.customerName} (${params.toCustomerEmail}) on ${params.scheduledDate} ${params.startTime.slice(0, 5)}-${params.endTime.slice(0, 5)} (${params.serviceType}, ${params.postcode}).`,
+    idempotencyKey: params.idempotencyKey ? `${params.idempotencyKey}:admin` : undefined,
   });
+
+  return [customerResult, adminResult];
 }
