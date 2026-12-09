@@ -188,13 +188,13 @@ export function AvailabilityPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                 <tr>
-                  <th className="p-2.5">Day</th>
-                  <th className="p-2.5">Open</th>
-                  <th className="p-2.5 hidden sm:table-cell">Start</th>
-                  <th className="p-2.5 hidden sm:table-cell">End</th>
-                  <th className="p-2.5 hidden md:table-cell">Slot (mins)</th>
-                  <th className="p-2.5">Max/Slot</th>
-                  <th className="p-2.5">Max/Day</th>
+                  <th className="p-2 sm:p-2.5">Day</th>
+                  <th className="p-2 sm:p-2.5">Open</th>
+                  <th className="p-2 sm:p-2.5 hidden sm:table-cell">Start</th>
+                  <th className="p-2 sm:p-2.5 hidden sm:table-cell">End</th>
+                  <th className="p-2 sm:p-2.5 hidden xl:table-cell">Slot (mins)</th>
+                  <th className="p-2 sm:p-2.5">Max/Slot</th>
+                  <th className="p-2 sm:p-2.5">Max/Day</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -227,7 +227,7 @@ export function AvailabilityPage() {
                         className="rounded-lg border border-slate-200 px-2 py-1"
                       />
                     </td>
-                    <td className="p-2.5 hidden md:table-cell">
+                    <td className="p-2 sm:p-2.5 hidden xl:table-cell">
                       <input
                         type="number"
                         min={30}

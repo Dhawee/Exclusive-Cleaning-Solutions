@@ -120,22 +120,22 @@ export function WorkflowsPage() {
               <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
                 <tr>
-                  <th className="p-3.5">Preview</th>
-                  <th className="p-3.5">Code</th>
-                  <th className="p-3.5">Order</th>
-                  <th className="p-3.5">Protection</th>
-                  <th className="p-3.5 text-right">State</th>
+                  <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">Preview</th>
+                  <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">Code</th>
+                  <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 hidden sm:table-cell">Order</th>
+                  <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 hidden xl:table-cell">Protection</th>
+                  <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-right">State</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {statuses.map((st) => (
                   <tr key={st.id} className={!st.is_active ? "opacity-50" : ""}>
-                    <td className="p-3.5">
+                    <td className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">
                       <StatusBadge code={st.code} label={st.label} bg={st.badge_bg} text={st.badge_text} />
                     </td>
-                    <td className="p-3.5 font-mono text-slate-600">{st.code}</td>
-                    <td className="p-3.5">{st.sort_order}</td>
-                    <td className="p-3.5">
+                    <td className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 font-mono text-slate-600 break-all">{st.code}</td>
+                    <td className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 hidden sm:table-cell">{st.sort_order}</td>
+                    <td className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 hidden xl:table-cell">
                       {st.is_system ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#102B4E]">
                           <Shield className="w-3 h-3 text-[#28ABE3]" /> System Default
@@ -144,7 +144,7 @@ export function WorkflowsPage() {
                         <span className="text-[11px] text-slate-500">Custom</span>
                       )}
                     </td>
-                    <td className="p-3.5 text-right">
+                    <td className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-right">
                       {canManage && !st.is_system ? (
                         <button
                           type="button"

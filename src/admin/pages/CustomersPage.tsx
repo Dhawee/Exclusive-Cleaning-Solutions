@@ -10,7 +10,7 @@ import { InternalNoteEntry } from "../types";
 import { adminFetch, isUnauthorizedError } from "../utils/api";
 import { useAdminAuth } from "../utils/auth";
 import { useAdminToast } from "../components/AdminToast";
-import { formatDateOnly, formatDateTime, formatDuration } from "../utils/formatters";
+import { formatDateOnly, formatDateTime } from "../utils/formatters";
 
 interface CustomerRow {
   id: string;
@@ -27,7 +27,6 @@ interface CustomerRow {
   quotes_count?: number;
   bookings_count?: number;
   conversations_count?: number;
-  calls_count?: number;
   created_at: string;
 }
 
@@ -48,7 +47,6 @@ export function CustomersPage() {
     quotes: Array<{ id: string; reference_code: string; service_type: string; status: string; created_at: string }>;
     bookings: Array<{ id: string; reference_code: string; service_type: string; scheduled_date: string; status: string }>;
     conversations: Array<{ id: string; channel: string; subject: string; status: string; last_message_at: string }>;
-    calls: Array<{ id: string; direction: string; to_number: string; status: string; duration_seconds: number; started_at: string }>;
     internalNotes: InternalNoteEntry[];
   } | null>(null);
 
@@ -226,19 +224,19 @@ export function CustomersPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider">
                 <tr>
-                  <th className="p-3 w-8">
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 w-8">
                     <input
                       type="checkbox"
                       checked={customers.length > 0 && selectedIds.length === customers.length}
                       onChange={(e) => setSelectedIds(e.target.checked ? customers.map((c) => c.id) : [])}
                     />
                   </th>
-                  <th className="p-3">Customer</th>
-                  <th className="p-3 hidden md:table-cell">Phone / WhatsApp</th>
-                  <th className="p-3 hidden lg:table-cell">Location</th>
-                  <th className="p-3 hidden sm:table-cell">Activity</th>
-                  <th className="p-3 hidden xl:table-cell">Source</th>
-                  <th className="p-3 text-right">Profile</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Customer</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden md:table-cell">Phone / WhatsApp</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden lg:table-cell">Location</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden sm:table-cell">Activity</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden 2xl:table-cell">Source</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 text-right">Profile</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -251,7 +249,7 @@ export function CustomersPage() {
                 ) : (
                   customers.map((c) => (
                     <tr key={c.id} className="hover:bg-slate-50/80">
-                      <td className="p-3">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3">
                         <input
                           type="checkbox"
                           checked={selectedIds.includes(c.id)}
@@ -262,20 +260,20 @@ export function CustomersPage() {
                           }
                         />
                       </td>
-                      <td className="p-3 min-w-0">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 min-w-0">
                         <div className="font-bold text-slate-900 break-words">{c.full_name}</div>
                         <div className="text-[11px] text-slate-500 break-all">{c.email || "No email"}</div>
                         <div className="text-[11px] text-slate-500 md:hidden">{c.phone || c.whatsapp_number || "—"}</div>
                       </td>
-                      <td className="p-3 hidden md:table-cell text-slate-700">{c.phone || c.whatsapp_number || "—"}</td>
-                      <td className="p-3 hidden lg:table-cell text-slate-600">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden md:table-cell text-slate-700">{c.phone || c.whatsapp_number || "—"}</td>
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden lg:table-cell text-slate-600">
                         {c.postcode || "—"} {c.property_type ? `• ${c.property_type}` : ""}
                       </td>
-                      <td className="p-3 hidden sm:table-cell text-[11px] text-slate-600">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden sm:table-cell text-[11px] text-slate-600">
                         {c.quotes_count ?? 0} quotes • {c.bookings_count ?? 0} bookings • {c.conversations_count ?? 0} threads
                       </td>
-                      <td className="p-3.5 capitalize text-slate-500">{c.source.replace(/_/g, " ")}</td>
-                      <td className="p-3.5 text-right">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden 2xl:table-cell capitalize text-slate-500">{c.source.replace(/_/g, " ")}</td>
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 text-right">
                         <button
                           type="button"
                           onClick={() => setActiveId(c.id)}
@@ -370,19 +368,6 @@ export function CustomersPage() {
                   </div>
                 ))}
                 {detail.conversations.length === 0 && <p className="text-slate-400">None</p>}
-              </div>
-
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                <h3 className="font-bold text-slate-800">Phone Calls ({detail.calls.length})</h3>
-                {detail.calls.map((cl) => (
-                  <div key={cl.id} className="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
-                    <span>
-                      {cl.direction} • {formatDuration(cl.duration_seconds)}
-                    </span>
-                    <span className="text-slate-500">{formatDateTime(cl.started_at)}</span>
-                  </div>
-                ))}
-                {detail.calls.length === 0 && <p className="text-slate-400">None</p>}
               </div>
             </div>
 

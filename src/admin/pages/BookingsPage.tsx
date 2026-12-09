@@ -434,21 +434,21 @@ export function BookingsPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider">
                 <tr>
-                  <th className="p-3 w-8">
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 w-8">
                     <input
                       type="checkbox"
                       checked={bookings.length > 0 && selectedIds.length === bookings.length}
                       onChange={(e) => setSelectedIds(e.target.checked ? bookings.map((b) => b.id) : [])}
                     />
                   </th>
-                  <th className="p-3">Ref</th>
-                  <th className="p-3">Customer</th>
-                  <th className="p-3 hidden lg:table-cell">Service &amp; Address</th>
-                  <th className="p-3">Schedule</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3 hidden xl:table-cell">Job Status</th>
-                  <th className="p-3 hidden md:table-cell">Price</th>
-                  <th className="p-3 text-right">Manage</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Ref</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Customer</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden lg:table-cell">Service &amp; Address</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Schedule</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Status</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden 2xl:table-cell">Job Status</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden md:table-cell">Price</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 text-right">Manage</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -461,7 +461,7 @@ export function BookingsPage() {
                 ) : (
                   bookings.map((b) => (
                     <tr key={b.id} className="hover:bg-slate-50/80">
-                      <td className="p-3">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3">
                         <input
                           type="checkbox"
                           checked={selectedIds.includes(b.id)}
@@ -472,39 +472,44 @@ export function BookingsPage() {
                           }
                         />
                       </td>
-                      <td className="p-3 whitespace-nowrap">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 lg:whitespace-nowrap">
                         <div className="font-mono font-bold text-[#102B4E]">{b.reference_code}</div>
                         {b.quote_reference && (
                           <div className="font-mono text-[10px] text-slate-500">From: {b.quote_reference}</div>
                         )}
                       </td>
-                      <td className="p-3 min-w-0">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 min-w-0">
                         <div className="font-bold text-slate-900 break-words">{b.customer_name}</div>
                         <div className="text-[11px] text-slate-500">{b.customer_phone}</div>
                         <div className="text-[11px] text-slate-600 lg:hidden mt-0.5 break-words">
                           {b.service_type} • {b.postcode}
                         </div>
                       </td>
-                      <td className="p-3 hidden lg:table-cell">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden lg:table-cell min-w-0">
                         <div className="font-semibold text-slate-800 break-words">{b.service_type}</div>
                         <div className="text-[11px] text-slate-500 break-words">
                           {b.postcode} {b.property_address ? `• ${b.property_address}` : ""}
                         </div>
                       </td>
-                      <td className="p-3 whitespace-nowrap">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 lg:whitespace-nowrap">
                         <div className="font-bold text-slate-900">{formatDateOnly(b.scheduled_date)}</div>
                         <div className="text-[11px] text-[#28ABE3] font-semibold">
                           {String(b.start_time).slice(0, 5)} – {String(b.end_time).slice(0, 5)}
                         </div>
                       </td>
-                      <td className="p-3">
-                        <StatusBadge code={b.status} statuses={bookingStatuses} />
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3">
+                        <div className="flex flex-col gap-1 items-start">
+                          <StatusBadge code={b.status} statuses={bookingStatuses} />
+                          <div className="2xl:hidden">
+                            <StatusBadge code={b.service_job_status} statuses={serviceStatuses} />
+                          </div>
+                        </div>
                       </td>
-                      <td className="p-3 hidden xl:table-cell">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden 2xl:table-cell">
                         <StatusBadge code={b.service_job_status} statuses={serviceStatuses} />
                       </td>
-                      <td className="p-3 hidden md:table-cell font-semibold whitespace-nowrap">{formatCurrency(b.price_gbp)}</td>
-                      <td className="p-3 text-right">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden md:table-cell font-semibold whitespace-nowrap">{formatCurrency(b.price_gbp)}</td>
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 text-right">
                         <button
                           type="button"
                           onClick={() => setActiveId(b.id)}

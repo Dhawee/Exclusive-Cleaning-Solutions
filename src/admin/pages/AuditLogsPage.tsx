@@ -179,11 +179,11 @@ export function AuditLogsPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider">
                 <tr>
-                  <th className="p-3">Date &amp; Time</th>
-                  <th className="p-3 hidden sm:table-cell">Administrator</th>
-                  <th className="p-3">Action</th>
-                  <th className="p-3">Resource Reference</th>
-                  <th className="p-3">Outcome</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Date &amp; Time</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden sm:table-cell">Administrator</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Action</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Resource Reference</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Outcome</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -205,18 +205,18 @@ export function AuditLogsPage() {
                         onClick={() => setSelectedLog(l)}
                         className="hover:bg-[#EAF1F8]/50 cursor-pointer transition-colors"
                       >
-                        <td className="p-3 text-slate-500 whitespace-nowrap">{formatDateTime(l.created_at)}</td>
-                        <td className="p-3 hidden sm:table-cell">
+                        <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 text-slate-500 xl:whitespace-nowrap">{formatDateTime(l.created_at)}</td>
+                        <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden sm:table-cell min-w-0">
                           <div className="font-bold text-slate-800 break-words">{l.admin_name || l.actor_email || "System"}</div>
                           {l.actor_email && <div className="text-[11px] text-slate-500 break-all">{l.actor_email}</div>}
                         </td>
-                        <td className="p-3 font-semibold text-[#102B4E] break-words">
+                        <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 font-semibold text-[#102B4E] break-words min-w-0">
                           <div>{formatHumanAction(l.action)}</div>
                           <div className="text-[11px] font-normal text-slate-500 sm:hidden">
                             {l.admin_name || l.actor_email || "System"}
                           </div>
                         </td>
-                        <td className="p-3 text-slate-700" onClick={(e) => e.stopPropagation()}>
+                        <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 text-slate-700 min-w-0" onClick={(e) => e.stopPropagation()}>
                           {canOpenDirect && l.resolved_resource_reference ? (
                             <button
                               type="button"
@@ -230,7 +230,7 @@ export function AuditLogsPage() {
                             <span className="text-slate-600 break-words">{refLabel}</span>
                           )}
                         </td>
-                        <td className="p-3">
+                        <td className="px-2.5 py-2.5 xl:px-3 xl:py-3">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                               l.status === "success"

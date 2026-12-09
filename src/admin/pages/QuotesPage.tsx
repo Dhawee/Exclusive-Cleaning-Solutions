@@ -608,21 +608,21 @@ export function QuotesPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider">
                 <tr>
-                  <th className="p-3 w-8">
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 w-8">
                     <input
                       type="checkbox"
                       checked={quotes.length > 0 && selectedIds.length === quotes.length}
                       onChange={(e) => setSelectedIds(e.target.checked ? quotes.map((q) => q.id) : [])}
                     />
                   </th>
-                  <th className="p-3">Ref</th>
-                  <th className="p-3">Customer</th>
-                  <th className="p-3 hidden md:table-cell">Service &amp; Postcode</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3 hidden xl:table-cell">Attended By</th>
-                  <th className="p-3 hidden lg:table-cell">Quoted</th>
-                  <th className="p-3 hidden xl:table-cell">Received</th>
-                  <th className="p-3 text-right">Actions</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Ref</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Customer</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden md:table-cell">Service &amp; Postcode</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Status</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden 2xl:table-cell">Attended By</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden lg:table-cell">Quoted</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden 2xl:table-cell">Received</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -635,29 +635,32 @@ export function QuotesPage() {
                 ) : (
                   quotes.map((q) => (
                     <tr key={q.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="p-3">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3">
                         <input
                           type="checkbox"
                           checked={selectedIds.includes(q.id)}
                           onChange={() => toggleSelect(q.id)}
                         />
                       </td>
-                      <td className="p-3 font-mono font-bold text-[#102B4E] whitespace-nowrap">{q.reference_code}</td>
-                      <td className="p-3 min-w-0">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 font-mono font-bold text-[#102B4E] lg:whitespace-nowrap">{q.reference_code}</td>
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 min-w-0">
                         <div className="font-bold text-slate-900 break-words">{q.customer_name}</div>
                         <div className="text-[11px] text-slate-500 break-all">{q.customer_email}</div>
                         <div className="text-[11px] text-slate-500">{q.customer_phone}</div>
                         <div className="text-[11px] text-slate-600 md:hidden mt-0.5">
                           {q.service_type} • {q.postcode}
                         </div>
+                        <div className="text-[11px] text-slate-400 2xl:hidden mt-0.5">
+                          {formatDateTime(q.created_at)}
+                        </div>
                       </td>
-                      <td className="p-3 hidden md:table-cell">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden md:table-cell min-w-0">
                         <div className="font-semibold text-slate-800 break-words">{q.service_type}</div>
                         <div className="text-[11px] text-slate-500">
                           {q.postcode} {q.frequency ? `• ${q.frequency}` : ""}
                         </div>
                       </td>
-                      <td className="p-3">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3">
                         <StatusBadge
                           code={q.status}
                           label={q.status_label}
@@ -666,14 +669,14 @@ export function QuotesPage() {
                           statuses={statuses}
                         />
                       </td>
-                      <td className="p-3 hidden xl:table-cell text-slate-600">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden 2xl:table-cell text-slate-600">
                         {q.last_handled_by_name || q.assigned_admin_name || "Not yet attended"}
                       </td>
-                      <td className="p-3 hidden lg:table-cell font-semibold text-slate-800 whitespace-nowrap">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden lg:table-cell font-semibold text-slate-800 whitespace-nowrap">
                         {formatCurrency(q.quoted_amount_gbp)}
                       </td>
-                      <td className="p-3 hidden xl:table-cell text-slate-500 whitespace-nowrap">{formatDateTime(q.created_at)}</td>
-                      <td className="p-3 text-right">
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden 2xl:table-cell text-slate-500 whitespace-nowrap">{formatDateTime(q.created_at)}</td>
+                      <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 text-right">
                         <button
                           type="button"
                           onClick={() => setActiveQuoteId(q.id)}

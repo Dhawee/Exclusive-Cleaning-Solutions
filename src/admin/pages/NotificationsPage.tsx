@@ -97,7 +97,7 @@ export function NotificationsPage() {
   return (
     <AdminShell
       title="Notifications & Alerts"
-      subtitle="Actionable alerts for incoming customer enquiries, messages, calls, and assigned tasks."
+      subtitle="Actionable alerts for incoming customer enquiries, messages, and assigned tasks."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <button

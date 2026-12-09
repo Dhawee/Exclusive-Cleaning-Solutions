@@ -156,9 +156,9 @@ export function AdminShell({
   );
 
   return (
-    <div className="ecs-admin-root flex min-h-screen overflow-x-hidden">
+    <div className="ecs-admin-root flex min-h-screen lg:h-screen lg:overflow-hidden overflow-x-hidden">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 ecs-admin-sidebar sticky top-0 h-screen">
+      <aside className="hidden lg:block w-64 shrink-0 ecs-admin-sidebar h-screen overflow-y-auto ecs-admin-scrollbar z-40">
         {SidebarContent}
       </aside>
 
@@ -180,7 +180,7 @@ export function AdminShell({
       )}
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-y-auto ecs-admin-scrollbar">
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-3">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">

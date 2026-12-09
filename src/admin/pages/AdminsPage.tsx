@@ -211,18 +211,18 @@ export function AdminsPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider">
                 <tr>
-                  <th className="p-3">Administrator</th>
-                  <th className="p-3 hidden md:table-cell">Role</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3 hidden lg:table-cell">Permissions</th>
-                  <th className="p-3 hidden xl:table-cell">Last Login</th>
-                  {isMain && <th className="p-3 text-right">Actions</th>}
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Administrator</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden md:table-cell">Role</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3">Status</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden lg:table-cell">Permissions</th>
+                  <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden 2xl:table-cell">Last Login</th>
+                  {isMain && <th className="px-2.5 py-2.5 xl:px-3 xl:py-3 text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {admins.map((a) => (
                   <tr key={a.id} className={!a.isActive ? "opacity-60" : ""}>
-                    <td className="p-3 min-w-0">
+                    <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 min-w-0">
                       <div className="font-bold text-slate-900 flex flex-wrap items-center gap-1.5">
                         <span className="break-words">{a.fullName}</span>
                         {a.isMainAdmin && (
@@ -233,9 +233,10 @@ export function AdminsPage() {
                       </div>
                       <div className="text-[11px] text-slate-500 break-all">{a.email}</div>
                       <div className="text-[11px] text-slate-600 md:hidden">{a.roleName}</div>
+                      <div className="text-[11px] text-slate-400 2xl:hidden">Last login: {formatDateTime(a.lastLoginAt)}</div>
                     </td>
-                    <td className="p-3 hidden md:table-cell font-semibold text-slate-700">{a.roleName}</td>
-                    <td className="p-3">
+                    <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden md:table-cell font-semibold text-slate-700">{a.roleName}</td>
+                    <td className="px-2.5 py-2.5 xl:px-3 xl:py-3">
                       <div className="flex flex-col gap-1">
                         <span
                           className={`inline-flex w-fit px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -249,10 +250,10 @@ export function AdminsPage() {
                         )}
                       </div>
                     </td>
-                    <td className="p-3 hidden lg:table-cell text-slate-600">
+                    <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden lg:table-cell text-slate-600">
                       {a.isMainAdmin ? "Unrestricted (All Permissions)" : `${a.permissions.length} granted`}
                     </td>
-                    <td className="p-3 hidden xl:table-cell text-slate-500">{formatDateTime(a.lastLoginAt)}</td>
+                    <td className="px-2.5 py-2.5 xl:px-3 xl:py-3 hidden 2xl:table-cell text-slate-500">{formatDateTime(a.lastLoginAt)}</td>
                     {isMain && (
                       <td className="p-3 text-right">
                         <div className="flex flex-wrap justify-end gap-1.5">
