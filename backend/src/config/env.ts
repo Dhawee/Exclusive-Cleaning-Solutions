@@ -10,7 +10,9 @@ const envSchema = z.object({
   PUBLIC_BACKEND_URL: z.string().default("http://localhost:4000"),
   FRONTEND_URL: z
     .string()
-    .default("https://exclusive-cleaning-solutions.onrender.com,http://localhost:3000"),
+    .default(
+      "https://www.exclusivecleaningsolutions.co.uk,https://exclusivecleaningsolutions.co.uk,https://exclusive-cleaning-solutions.onrender.com,http://localhost:3000"
+    ),
   CORS_ALLOW_VERCEL_PREVIEWS: z
     .string()
     .default("true")
@@ -95,8 +97,14 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 
+const CANONICAL_PRODUCTION_ORIGINS = [
+  "https://www.exclusivecleaningsolutions.co.uk",
+  "https://exclusivecleaningsolutions.co.uk",
+];
+
 export function getAllowedOrigins(): string[] {
-  return env.FRONTEND_URL.split(",")
+  const configured = env.FRONTEND_URL.split(",")
     .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
+  return Array.from(new Set([...configured, ...CANONICAL_PRODUCTION_ORIGINS]));
 }

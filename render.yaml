@@ -22,7 +22,7 @@ services:
       - key: OTP_HMAC_SECRET
         generateValue: true
       - key: FRONTEND_URL
-        value: https://exclusive-cleaning-solutions.onrender.com,https://your-vercel-domain.vercel.app
+        value: https://www.exclusivecleaningsolutions.co.uk,https://exclusivecleaningsolutions.co.uk,https://exclusive-cleaning-solutions.vercel.app
       - key: PUBLIC_BACKEND_URL
         sync: false
       - key: RESEND_API_KEY
